@@ -34,6 +34,11 @@ jobs:
           node-version: 22
           cache: npm
 
+      # node-gyp (přes @electron/rebuild) potřebuje Python s distutils – ten je jen do 3.11
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
       - name: Závislosti
         shell: bash
         run: |
@@ -69,6 +74,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
+
+      # node-gyp (přes @electron/rebuild) potřebuje Python s distutils – ten je jen do 3.11
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
 
       - name: Tag odpovídá verzi v package.json
         shell: bash
