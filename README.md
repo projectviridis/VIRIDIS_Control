@@ -214,7 +214,7 @@ Potřebuješ **Node.js 20+** (vyvíjeno na Node 21) a Git.
 
 ```bash
 git clone https://github.com/projectviridis/VIRIDIS_Firmware.git
-cd VIRIDIS_Firmware/viridis-control
+cd VIRIDIS_Firmware
 npm install        # závislosti + přeložení nativního modulu serialport pro Electron
 npm run dev        # vývojový režim s hot reloadem
 ```
