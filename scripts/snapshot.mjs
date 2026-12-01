@@ -56,6 +56,11 @@ const SHOTS = {
   'sim-finished': { VIRIDIS_AUTOSTART: 'sim:V4', VIRIDIS_SNAPSHOT_KEYS: '@chase~finished', VIRIDIS_SNAPSHOT_DELAY: '6000' },
   'sim-toast': { VIRIDIS_AUTOSTART: 'sim:V4', VIRIDIS_SNAPSHOT_KEYS: '@onboard~toast', VIRIDIS_SNAPSHOT_DELAY: '6500' },
   'sim-en': { VIRIDIS_AUTOSTART: 'sim:V4', VIRIDIS_SNAPSHOT_KEYS: '@onboard', VIRIDIS_LANG: 'en', VIRIDIS_SNAPSHOT_DELAY: '6000' },
+  // anglické varianty pro README
+  'sim-top-en': { VIRIDIS_AUTOSTART: 'sim:V4', VIRIDIS_SNAPSHOT_KEYS: '@top', VIRIDIS_LANG: 'en', VIRIDIS_SNAPSHOT_DELAY: '6000' },
+  'sim-finished-en': { VIRIDIS_AUTOSTART: 'sim:V4', VIRIDIS_SNAPSHOT_KEYS: '@chase~finished', VIRIDIS_LANG: 'en', VIRIDIS_SNAPSHOT_DELAY: '6000' },
+  'drawer-mixer-v6-en': { VIRIDIS_AUTOSTART: 'sim:V6', VIRIDIS_SNAPSHOT_KEYS: 'dq', VIRIDIS_SNAPSHOT_DRAWER: 'mixer', VIRIDIS_LANG: 'en' },
+  'sim-drawer-physics-en': { VIRIDIS_AUTOSTART: 'sim:V4', VIRIDIS_SNAPSHOT_KEYS: '@onboard', VIRIDIS_SNAPSHOT_DRAWER: 'physics', VIRIDIS_LANG: 'en', VIRIDIS_SNAPSHOT_DELAY: '6000' },
   // menší okno (1280×720): rozložení rozboru musí zůstat čitelné
   'review-small': { ...REVIEW, VIRIDIS_AUTOSTART: 'sim:V4', VIRIDIS_SNAPSHOT_SIZE: '1280x720' },
 };
