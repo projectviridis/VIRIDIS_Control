@@ -1,0 +1,159 @@
+# CI aplikace VIRIDIS Control
+#
+# • každý push a pull request: typecheck, testy, produkční build
+# • tag vX.Y.Z (např. v0.2.0): navíc instalátory pro Windows (Setup + portable), volitelně podepsané,
+#   a GitHub Release s nimi a s kontrolními součty – viz docs/RELEASING.md
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Typecheck, testy, build
+    # Windows: lockfile vzniká na Windows a aplikace se pro Windows hlavně vydává
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Závislosti
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Testy
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+  release:
+    name: Instalátory a GitHub Release
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Tag odpovídá verzi v package.json
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          PKG="$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "$PKG" ]; then
+            echo "::error::Tag v$TAG neodpovídá verzi v package.json ($PKG). Nejdřív zvedni verzi v package.json."
+            exit 1
+          fi
+          echo "VERSION=$PKG" >> "$GITHUB_ENV"
+
+      - name: Závislosti
+        run: npm ci
+
+      - name: Sestavení instalátorů (s podpisem, pokud jsou nastavené údaje)
+        shell: bash
+        env:
+          # Azure Trusted Signing (doporučeno): tajné údaje aplikace v Entra ID + proměnné účtu
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SIGN_ENDPOINT: ${{ vars.AZURE_SIGN_ENDPOINT }}
+          AZURE_SIGN_ACCOUNT: ${{ vars.AZURE_SIGN_ACCOUNT }}
+          AZURE_SIGN_PROFILE: ${{ vars.AZURE_SIGN_PROFILE }}
+          # Klasický certifikát jako .pfx (base64) + heslo
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          ARGS=(--win --publish never)
+          if [ -n "$AZURE_CLIENT_SECRET" ] && [ -n "$AZURE_SIGN_ENDPOINT" ]; then
+            echo "Podpis: Azure Trusted Signing"
+            unset WIN_CSC_LINK WIN_CSC_KEY_PASSWORD
+            ARGS+=(
+              "-c.win.azureSignOptions.endpoint=$AZURE_SIGN_ENDPOINT"
+              "-c.win.azureSignOptions.codeSigningAccountName=$AZURE_SIGN_ACCOUNT"
+              "-c.win.azureSignOptions.certificateProfileName=$AZURE_SIGN_PROFILE"
+            )
+            echo "SIGNED=Azure Trusted Signing" >> "$GITHUB_ENV"
+          elif [ -n "$WIN_CSC_LINK" ]; then
+            echo "Podpis: certifikát (.pfx)"
+            echo "SIGNED=certifikát" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Instalátor NENÍ podepsaný – v repozitáři chybí údaje k certifikátu (docs/RELEASING.md)."
+            unset WIN_CSC_LINK WIN_CSC_KEY_PASSWORD
+            echo "SIGNED=" >> "$GITHUB_ENV"
+          fi
+          npx electron-vite build
+          npx electron-builder "${ARGS[@]}"
+
+      - name: Kontrola podpisu
+        if: env.SIGNED != ''
+        shell: pwsh
+        run: |
+          foreach ($f in Get-ChildItem dist/*.exe) {
+            $s = Get-AuthenticodeSignature $f.FullName
+            Write-Host "$($f.Name): $($s.Status) – $($s.SignerCertificate.Subject)"
+            if ($s.Status -ne 'Valid') { throw "Podpis $($f.Name) není platný: $($s.StatusMessage)" }
+          }
+
+      - name: Kontrolní součty
+        shell: bash
+        run: cd dist && sha256sum *.exe > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      - name: Text vydání
+        shell: bash
+        run: |
+          {
+            echo "## VIRIDIS Control $VERSION"
+            echo
+            echo "| Soubor | |"
+            echo "|---|---|"
+            echo "| \`VIRIDIS-Control-Setup-$VERSION.exe\` | **instalátor** pro Windows 10/11 (x64), bez administrátorských práv |"
+            echo "| \`VIRIDIS-Control-$VERSION-portable.exe\` | **přenosná verze**, nic se neinstaluje (např. z flashky) |"
+            echo "| \`SHA256SUMS.txt\` | kontrolní součty |"
+            echo
+            if [ -n "$SIGNED" ]; then
+              echo "Soubory jsou digitálně podepsané ($SIGNED)."
+            else
+              echo "> [!NOTE]"
+              echo "> Soubory zatím **nejsou digitálně podepsané**. Windows SmartScreen při spuštění ukáže varování – klikni na **Další informace → Přesto spustit**."
+            fi
+            echo
+            echo "Aplikace potřebuje aktuální firmware ponorky (viz README, *Požadavky na firmware*)."
+          } > release-body.md
+
+      - name: GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: VIRIDIS Control ${{ env.VERSION }}
+          body_path: release-body.md
+          generate_release_notes: true
+          files: |
+            dist/VIRIDIS-Control-Setup-*.exe
+            dist/VIRIDIS-Control-*-portable.exe
+            dist/SHA256SUMS.txt

@@ -6,7 +6,8 @@
 
 **Řídicí stanice pro studentskou ponorku VIRIDIS**: pilotování, telemetrie, záznam misí a tréninkový simulátor soutěže ROBO 2027.
 
-![verze](https://img.shields.io/badge/verze-0.2.0-4bff9a?style=flat-square&labelColor=04101c)
+[![CI](https://github.com/projectviridis/VIRIDIS_Firmware/actions/workflows/ci.yml/badge.svg)](https://github.com/projectviridis/VIRIDIS_Firmware/actions/workflows/ci.yml)
+[![vydání](https://img.shields.io/github/v/release/projectviridis/VIRIDIS_Firmware?style=flat-square&labelColor=04101c&color=4bff9a&label=vydání)](https://github.com/projectviridis/VIRIDIS_Firmware/releases/latest)
 ![platformy](https://img.shields.io/badge/Windows%20·%20macOS%20·%20Linux-0e5a63?style=flat-square&labelColor=04101c)
 ![Electron](https://img.shields.io/badge/Electron-38-4e9fd4?style=flat-square&labelColor=04101c&logo=electron&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-4e9fd4?style=flat-square&labelColor=04101c&logo=react&logoColor=white)
@@ -62,7 +63,7 @@ Rozhraní je **česky i anglicky** a vzhled vychází z webu [projectviridis.dev
 
 ### Windows
 
-Stáhni z **[Releases](../../releases)** jeden z těchto souborů:
+Stáhni z **[Releases](https://github.com/projectviridis/VIRIDIS_Firmware/releases/latest)** jeden z těchto souborů (kontrolní součty jsou v `SHA256SUMS.txt`):
 
 | Soubor | Kdy ho použít |
 |---|---|
@@ -70,7 +71,7 @@ Stáhni z **[Releases](../../releases)** jeden z těchto souborů:
 | `VIRIDIS-Control-0.2.0-portable.exe` | **Přenosná verze.** Nic se neinstaluje, stačí ji spustit, třeba z flashky na soutěžním notebooku. |
 
 > [!NOTE]
-> Aplikace zatím není digitálně podepsaná, takže Windows SmartScreen při prvním spuštění ukáže varování *„Systém Windows ochránil váš počítač“*. Klikni na **Další informace → Přesto spustit**.
+> Dokud instalátor není digitálně podepsaný, Windows SmartScreen při prvním spuštění ukáže varování *„Systém Windows ochránil váš počítač“*. Klikni na **Další informace → Přesto spustit**. Jak podpis zapnout, popisuje [docs/RELEASING.md](docs/RELEASING.md).
 
 **Ovladač USB převodníku:** ponorka se připojuje přes USB-sériový převodník (CH340, CP210x nebo FTDI podle desky). Pokud se v aplikaci neobjeví žádný port COM, nainstaluj ovladač od výrobce převodníku.
 
@@ -297,7 +298,11 @@ Implementace a testy jsou v `src/shared/protocol/`. Profily V4 a V6 (bitové map
 Ve snímkovém režimu se nastavení, mise i logy ukládají do dočasné složky, skutečná data uživatele zůstanou nedotčená.
 </details>
 
-### Sestavení instalátoru
+### CI a vydání
+
+Každý push a pull request projde v GitHub Actions typecheckem, testy a buildem. **Nová verze** se vydá tak, že zvedneš verzi v `package.json` a pushneš tag `vX.Y.Z`. CI pak sestaví instalátory (a podepíše je, pokud jsou nastavené údaje k certifikátu) a založí Release. Podrobnosti: [docs/RELEASING.md](docs/RELEASING.md).
+
+### Sestavení instalátoru ručně
 
 ```bash
 npm run dist
@@ -325,7 +330,8 @@ Skript zvoxeluje trup, najde komory dvojité stěny, otvory mezi nimi i přívod
 - [ ] kalibrace simulátoru měřením v bazénu (tah, rychlost, výška těžiště, propojení zadních komor balastu)
 - [ ] gamepad (plynulé ovládání s mrtvou zónou)
 - [ ] checklist PŘÍPRAVA před ponorem
-- [ ] CI (testy a instalátory při každém vydání) a podepsání instalátoru
+- [x] CI (testy při každém pushi, instalátory a Release při každém tagu)
+- [ ] certifikát pro podepisování instalátoru (CI je připravené, viz [docs/RELEASING.md](docs/RELEASING.md))
 - [ ] značky (Cues) ve videu pro rychlé přeskakování v hodinových záznamech
 - [ ] export a import misí, převod záznamů ze staré aplikace
 
