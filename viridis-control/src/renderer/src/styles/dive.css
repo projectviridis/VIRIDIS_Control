@@ -1,0 +1,812 @@
+.dive {
+  --bar-h: 100px;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* ---------- titulek vlevo nahoře ---------- */
+.dive__title {
+  position: absolute;
+  top: 14px;
+  left: 20px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  max-width: 28vw;
+}
+.dive__brand {
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  text-shadow: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.dive__mission {
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.dive__code {
+  display: flex;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--ink-2);
+}
+.dive__depth {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.dive__surface {
+  margin-top: 6px;
+  background: var(--plate);
+}
+
+/* ---------- kompas ---------- */
+.compass {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(360px, 38vw, 620px);
+  background: transparent;
+  z-index: 2;
+}
+/* Kompas, hloubkoměr a dvojče jsou průhledné (voda/video prosvítá); čitelnost drží jemný stín pod písmem a ryskami. */
+.compass,
+.panel.gauge,
+.panel.twin,
+.panel.readout {
+  background: transparent;
+  border-color: transparent;
+  text-shadow: 0 1px 2px rgba(4, 16, 28, 0.85), 0 0 8px rgba(4, 16, 28, 0.5);
+}
+.compass__tape,
+.gauge__track,
+.horizon {
+  filter: drop-shadow(0 1px 1.5px rgba(4, 16, 28, 0.9));
+}
+.compass__tape {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.compass__rule {
+  stroke: var(--hairline);
+  stroke-width: 1;
+}
+.compass__tick {
+  stroke-width: 1;
+}
+.compass__tick--minor {
+  stroke: var(--ink-3);
+}
+.compass__tick--major {
+  stroke: var(--ink-2);
+}
+.compass__tick--cardinal {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.compass__num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--ink-2);
+}
+.compass__card {
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 17px;
+  fill: var(--ink);
+}
+.compass__cursor {
+  fill: var(--signal);
+}
+.compass__readout {
+  display: flex;
+  justify-content: center;
+  padding: 2px 0 5px;
+  border-bottom: 1px solid var(--hairline);
+}
+.compass__value {
+  font-family: var(--font-mono);
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: var(--signal);
+}
+
+/* ---------- alarmy ---------- */
+/* pod kompasem uprostřed (volné místo; při otevřeném panelu se posune do zbývající plochy) */
+.alarms {
+  position: absolute;
+  top: 106px;
+  left: 50%;
+  width: min(340px, 24vw);
+  min-width: 270px;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: left 0.22s ease;
+}
+.dive[data-drawer='open'] .alarms {
+  left: calc(50% - 210px);
+}
+/* v simulátoru je vlevo panel Trénink (končí na 466 px) – alarmy ho nesmí zakrýt */
+.dive[data-sim='on'][data-drawer='open'] .alarms {
+  left: max(calc(50% - 210px), calc(480px + min(170px, 12vw)));
+}
+.alarm {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 10px 6px 12px;
+  background: var(--plate-strong);
+  border: 1px solid var(--hairline);
+  border-left-width: 4px;
+}
+.alarm--alarm {
+  border-left-color: var(--alarm);
+}
+.alarm--warn {
+  border-left-color: var(--warn);
+}
+.alarm__title {
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 15px;
+}
+.alarm--alarm .alarm__title {
+  color: var(--alarm);
+}
+.alarm--warn .alarm__title {
+  color: var(--warn);
+}
+.alarm__detail {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+.alarm--more {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-2);
+  border-left-color: var(--hairline-strong);
+}
+
+/* ---------- hloubkoměr ---------- */
+.gauge {
+  position: absolute;
+  left: 16px;
+  top: 112px;
+  bottom: calc(var(--bar-h) + 16px);
+  width: 168px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+}
+.gauge--none {
+  bottom: auto;
+}
+.gauge__body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 4px 0 8px;
+}
+.gauge__track {
+  position: absolute;
+  inset: 6px 0;
+}
+.gauge__rail {
+  position: absolute;
+  left: 58px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--hairline-strong);
+}
+.gauge__fill {
+  position: absolute;
+  left: 57px;
+  top: 0;
+  width: 3px;
+  background: var(--signal);
+  transition: height 0.6s linear;
+}
+.gauge__tick {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  transition: top 0.4s ease;
+}
+.gauge__tick::after {
+  content: '';
+  position: absolute;
+  left: 58px;
+  top: 0;
+  width: 6px;
+  border-top: 1px solid var(--ink-3);
+}
+.gauge__tick--major::after {
+  width: 11px;
+  border-top-color: var(--ink-2);
+}
+.gauge__tick span {
+  position: absolute;
+  left: 0;
+  width: 50px;
+  top: -7px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.gauge__cursor {
+  position: absolute;
+  left: 58px;
+  width: 44px;
+  height: 0;
+  border-top: 2px solid var(--signal);
+  transition: top 0.6s linear;
+}
+.gauge__cursor::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-left: 8px solid var(--signal);
+}
+.gauge__value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.gauge__num {
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1;
+}
+.gauge__unit {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+/* nevynulovaná hloubka: jen ztlumeně (hodnota je orientační, ne chybná); stav nese štítek NEVYNULOVÁNO */
+.gauge__value.is-stale .gauge__num {
+  color: var(--ink-2);
+}
+.gauge__vs {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-2);
+  display: flex;
+  align-items: center;
+  height: 16px;
+}
+.gauge__arrow {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-right: 6px;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 8px solid currentColor;
+  vertical-align: middle;
+}
+.gauge__arrow.is-up {
+  border-top: 0;
+  border-bottom: 8px solid currentColor;
+}
+.gauge__none {
+  margin: 4px 0 12px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.gauge__diag {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 10px;
+  padding: 5px 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+.chip--warn {
+  border: 1px solid var(--warn);
+  color: var(--warn);
+}
+.chip__btn {
+  background: transparent;
+  border: 1px solid var(--warn);
+  border-radius: var(--radius-btn);
+  color: var(--warn);
+  padding: 2px 8px;
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 12px;
+}
+
+/* ---------- pravý sloupec ---------- */
+.dive__right {
+  position: absolute;
+  top: 166px;
+  right: 16px;
+  width: 420px;
+  bottom: calc(var(--bar-h) + 16px);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: right 0.22s ease;
+}
+.dive[data-drawer='open'] .dive__right {
+  right: 436px;
+}
+.twin {
+  flex: 1 1 auto;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+}
+.twin__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.twin__stage canvas {
+  position: absolute;
+  inset: 0;
+}
+.twin__note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.twin__note--err {
+  color: var(--alarm);
+  padding: 0 16px;
+  text-align: center;
+}
+.dive__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.readout__row {
+  display: flex;
+  gap: 22px;
+  align-items: flex-end;
+}
+.readout__row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.readout__value {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.readout__value small {
+  font-size: 13px;
+  color: var(--ink-2);
+  font-weight: 400;
+}
+.readout__note {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+.horizon {
+  width: 52px;
+  height: 52px;
+  margin-left: auto;
+}
+.horizon__ring {
+  fill: none;
+  stroke: var(--hairline-strong);
+  stroke-width: 1;
+}
+.horizon__line {
+  stroke: var(--signal);
+  stroke-width: 1.6;
+}
+.horizon__ref {
+  stroke: var(--ink-2);
+  stroke-width: 1.2;
+}
+
+/* plán */
+.plan {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.plan__axis {
+  stroke: var(--hairline);
+  stroke-width: 0.5;
+  stroke-dasharray: 4 3;
+}
+.plan__hull {
+  fill: rgba(230, 240, 236, 0.04);
+  stroke: var(--ink-2);
+  stroke-width: 1;
+}
+.plan__bow {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.plan__label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  fill: var(--ink-2);
+}
+.plan__thruster {
+  cursor: pointer;
+}
+.plan__thruster-ring {
+  fill: rgba(4, 16, 28, 0.6);
+  stroke: var(--ink-2);
+  stroke-width: 1;
+}
+.plan__thruster-fill {
+  fill: var(--signal);
+}
+.plan__thruster:hover .plan__thruster-ring,
+.plan__thruster.is-selected .plan__thruster-ring {
+  stroke: var(--signal);
+  stroke-width: 1.8;
+}
+.plan__thruster-text {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  fill: var(--ink);
+  pointer-events: none;
+}
+.plan__thruster-text[data-lit='true'] {
+  fill: var(--signal-ink);
+}
+.plan__dim line {
+  stroke: var(--ink-3);
+  stroke-width: 0.7;
+}
+.plan__dim text {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  fill: var(--ink-2);
+}
+
+/* ---------- spodní lišta ---------- */
+.bottombar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  background: var(--plate-strong);
+  border-top: 1px solid var(--hairline);
+  height: var(--bar-h);
+}
+.bar__block {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-left: 1px solid var(--hairline);
+  min-width: 0;
+}
+.bar__block:first-child {
+  border-left: 0;
+}
+.bar__head {
+  margin-bottom: 0;
+}
+
+.ballast {
+  flex: 1 1 300px;
+  max-width: 400px;
+}
+.ballast__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ballast__cells {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 2px;
+  flex: 1;
+  height: 22px;
+  min-width: 110px;
+}
+.ballast__cell {
+  border: 1px solid var(--hairline-strong);
+}
+.ballast__cell.is-on {
+  background: var(--ink-2);
+  border-color: var(--ink-2);
+}
+.ballast__cell.is-on.is-in {
+  background: var(--sky);
+  border-color: var(--sky);
+}
+.ballast__ml {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  min-width: 70px;
+  text-align: right;
+}
+.ballast__ml small {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.ballast__dir {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  min-width: 92px;
+  color: var(--ink-3);
+}
+.ballast__dir.is-in {
+  color: var(--sky);
+}
+.ballast__dir.is-out {
+  color: var(--signal);
+}
+
+.keys {
+  flex: 0 0 auto;
+}
+.keys__groups {
+  display: flex;
+  gap: 16px;
+}
+.keys__group {
+  display: flex;
+  gap: 4px;
+}
+.keycap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 54px;
+  height: 56px;
+  padding: 0;
+  background: rgba(230, 240, 236, 0.05);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 4px;
+  color: var(--ink);
+  touch-action: none;
+}
+.keycap__key {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+}
+.keycap__label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+.keycap.is-down {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: var(--signal-ink);
+}
+.keycap.is-down .keycap__label {
+  color: var(--signal-ink);
+}
+.keycap--sm {
+  width: 38px;
+  height: 34px;
+  flex: none;
+}
+.keycap--sm .keycap__key {
+  font-size: 14px;
+}
+.keycap.is-static {
+  cursor: default;
+}
+
+.sliders {
+  flex: 1 1 260px;
+  max-width: 340px;
+  gap: 4px;
+}
+.slider {
+  display: grid;
+  grid-template-columns: 112px 1fr 38px;
+  align-items: center;
+  gap: 10px;
+}
+.slider__value {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.linkro {
+  flex: 0 0 auto;
+  min-width: 200px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  gap: 5px;
+}
+.linkro__line {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+.linkro__port {
+  font-size: 14px;
+  font-weight: 500;
+}
+.linkro__dim {
+  color: var(--ink-3);
+}
+.linkro b {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.linkro__rx.is-warn {
+  color: var(--warn);
+}
+.linkro__rx.is-alarm {
+  color: var(--alarm);
+}
+.linkro__crc.is-warn {
+  color: var(--warn);
+}
+
+.bar__buttons {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.iconbtn {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-btn);
+  font-family: var(--font-mono);
+  font-size: 17px;
+  color: var(--ink);
+}
+.iconbtn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.iconbtn:hover,
+.iconbtn.is-on {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+
+/* ---------- přehled ovládání ---------- */
+.help {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 16, 28, 0.74);
+}
+.help__card {
+  width: min(540px, 90vw);
+  background: var(--plate-strong);
+  border: 1px solid var(--hairline-strong);
+  padding: 16px 20px 18px;
+}
+.help__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 24px;
+}
+.help__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13.5px;
+}
+.help__note {
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+/* ---------- kontrolka REC (nahrává se video) ---------- */
+.dive__rec {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--alarm);
+}
+.dive__rec i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--alarm);
+  animation: rec-blink 1.6s steps(2, jump-none) infinite;
+}
+@keyframes rec-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dive__rec i {
+    animation: none;
+  }
+}
+
+/* hlášení spadlého panelu musí být vidět i na místě průhledných panelů (kompas, hloubkoměr …) */
+.dive .crash-panel[role='alert'] {
+  background: var(--plate-strong);
+  border: 1px solid var(--alarm);
+  border-left-width: 3px;
+  color: var(--ink);
+  opacity: 1;
+  filter: none;
+  height: auto;
+  text-shadow: none;
+}
+.dive .crash-panel[role='alert'] .btn {
+  opacity: 1;
+  color: var(--ink);
+  border-color: var(--hairline-strong);
+}

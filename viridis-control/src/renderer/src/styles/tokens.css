@@ -1,0 +1,32 @@
+/* Tokeny převzaté z webu projectviridis.dev (viz DOCS/06-design-system.md) */
+:root {
+  /* voda – mění se s hloubkou, jako --water-now na webu */
+  --water-surface: #0e5a63;
+  --water-mid: #06202e;
+  --water-deep: #04101c;
+  --water-now: var(--water-surface);
+
+  --ink: #e6f0ec;
+  --ink-2: #9fb5b0;
+  --ink-3: #5e7671;
+  --signal: #4bff9a;
+  --signal-ink: #062016;
+  --sky: #4e9fd4;
+  --hairline: rgba(230, 240, 236, 0.14);
+  --hairline-strong: rgba(230, 240, 236, 0.3);
+
+  /* jen pro stavy – nesmí se použít dekorativně */
+  --warn: #e3a33b;
+  --alarm: #ff5a5f;
+
+  /* tmavý podklad pod textem HUD (bez rozmazání) */
+  --plate: rgba(4, 16, 28, 0.58);
+  --plate-strong: rgba(4, 16, 28, 0.86);
+
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-cond: 'IBM Plex Sans Condensed', 'IBM Plex Sans', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+
+  --radius: 0;
+  --radius-btn: 6px;
+}

@@ -1,0 +1,438 @@
+/* Obrazovka 02 — ROZBOR: video + digitální dvojče nahoře, časová osa dole. */
+.review {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+.review__stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 27vw, 430px);
+  min-height: 0;
+}
+.review__center {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ---------- video ---------- */
+.rv-video {
+  position: absolute;
+  inset: 0;
+}
+.rv-video__el {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.rv-video__none {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* ---------- titulek a akce ---------- */
+.review__title {
+  position: absolute;
+  top: 14px;
+  left: 20px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  max-width: calc(100% - 40px);
+  text-shadow: 0 1px 2px rgba(4, 16, 28, 0.85), 0 0 8px rgba(4, 16, 28, 0.5);
+}
+.review__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.review__actions .btn {
+  background: var(--plate);
+  text-shadow: none;
+}
+.review__confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px 2px 10px;
+  background: var(--plate-strong);
+  border: 1px solid var(--alarm);
+  font-size: 13px;
+}
+.btn--danger {
+  border-color: var(--alarm);
+  color: var(--alarm);
+}
+.btn--danger:hover:not(:disabled) {
+  border-color: var(--alarm);
+  background: rgba(255, 90, 95, 0.16);
+}
+.review__msg {
+  margin: 2px 0 0;
+  padding: 3px 8px;
+  max-width: 560px;
+  background: var(--plate);
+  font-size: 12.5px;
+  user-select: text;
+  word-break: break-all;
+}
+.review__note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.review__note--err {
+  color: var(--alarm);
+  padding: 0 24px;
+  text-align: center;
+}
+.alarms.rv-alarms {
+  top: 14px;
+  left: auto;
+  right: 16px;
+  transform: none;
+  width: min(340px, 30%);
+  min-width: 250px;
+}
+
+/* ---------- pravý sloupec ---------- */
+.review__right {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 14px 16px 10px 0;
+}
+.review .panel__head {
+  white-space: nowrap;
+}
+.review .panel__code {
+  flex: none;
+}
+.review .twin {
+  flex: 1 1 auto;
+  min-height: 110px;
+}
+.rv-values__body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rv-values__grid {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+.rv-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.rv-cell__value {
+  font-family: var(--font-mono);
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rv-cell__value small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.rv-cell__sub {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- spodní blok: souhrn, přehrávání, časová osa ---------- */
+.review__bottom {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  padding: 0 16px 8px 20px;
+  background: var(--plate-strong);
+  border-top: 1px solid var(--hairline);
+}
+.sum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 26px;
+  padding: 7px 0 6px;
+  border-bottom: 1px solid var(--hairline);
+}
+.sum__item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.sum__value {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.sum__value.is-warn {
+  color: var(--warn);
+}
+
+.tp {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 7px 0;
+}
+.tp__play {
+  width: 36px;
+  height: 32px;
+}
+.tp__play svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-linejoin: round;
+}
+.tp__time {
+  min-width: 132px;
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.tp__time b {
+  font-weight: 500;
+  color: var(--signal);
+}
+.tp__sep {
+  color: var(--ink-3);
+}
+.tp__speed button {
+  padding: 4px 11px;
+  font-size: 12px;
+}
+.tp__keys {
+  margin-left: auto;
+  text-transform: none;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- časová osa ---------- */
+.tl {
+  position: relative;
+  height: clamp(236px, 35vh, 370px);
+}
+.tl__grid {
+  --chart-min: 26px;
+  --lane-h: 12px;
+  --ev-h: 28px;
+  --axis-h: 18px;
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+}
+.tl__label {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding-right: 10px;
+  border-top: 1px solid var(--hairline);
+}
+.tl__title {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.tl__value {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tl__v-signal {
+  color: var(--signal);
+}
+.tl__v-sky {
+  color: var(--sky);
+}
+.tl__label--lanes {
+  padding: 0 10px 0 0;
+}
+.tl__lane {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  min-height: 0;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.tl__lane.is-on {
+  color: var(--signal);
+}
+.tl__lane.is-on.is-in {
+  color: var(--sky);
+}
+.tl__cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border-top: 1px solid var(--hairline);
+}
+.tl__plot {
+  position: absolute;
+  inset: 0;
+}
+.tl__svg {
+  display: block;
+}
+.tl__vgrid {
+  stroke: var(--hairline);
+  stroke-width: 1;
+  stroke-opacity: 0.55;
+}
+.tl__hgrid {
+  stroke: var(--hairline);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+.tl__hgrid--edge {
+  stroke-dasharray: none;
+  stroke-opacity: 0.45;
+}
+.tl__ytick,
+.tl__xtick {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  fill: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.tl__xtick {
+  fill: var(--ink-2);
+}
+.tl__tick {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+}
+.tl__line {
+  fill: none;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.tl__area {
+  fill: var(--signal);
+  fill-opacity: 0.1;
+  stroke: none;
+}
+.tl__dot {
+  opacity: 0.9;
+}
+.tl__overlay {
+  position: absolute;
+  inset: 0;
+  grid-column: 2;
+  grid-row: 1 / -1;
+  z-index: 2;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.tl__playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1.5px solid var(--signal);
+  pointer-events: none;
+}
+.tl__playhead::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -6px;
+  border-left: 5.25px solid transparent;
+  border-right: 5.25px solid transparent;
+  border-top: 8px solid var(--signal);
+}
+.tl__hoverline {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dashed var(--ink-3);
+  pointer-events: none;
+}
+.tl__tip {
+  transform: translateY(-100%);
+}
+
+/* nižší okno: hustší časová osa */
+@media (max-height: 820px) {
+  .tl {
+    height: clamp(204px, 36vh, 250px);
+  }
+  .tl__grid {
+    --chart-min: 20px;
+    --lane-h: 9px;
+    --ev-h: 24px;
+    --axis-h: 16px;
+  }
+  .tl__label .tl__title {
+    font-size: 9.5px;
+  }
+  .tl__value {
+    font-size: 12px;
+  }
+  .rv-cell__value {
+    font-size: 16px;
+  }
+  .tp {
+    padding: 5px 0;
+  }
+  .sum {
+    padding: 5px 0 4px;
+  }
+  .review__right {
+    gap: 6px;
+  }
+}
