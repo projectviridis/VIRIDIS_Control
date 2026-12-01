@@ -34,7 +34,15 @@ jobs:
           cache: npm
 
       - name: Závislosti
-        run: npm ci
+        shell: bash
+        run: |
+          # při chybě vypsat konec výstupu jako anotaci (je vidět i bez přihlášení)
+          if ! npm ci > npm-ci.log 2>&1; then
+            cat npm-ci.log
+            node -e "const l=require('fs').readFileSync('npm-ci.log','utf8').split(/\r?\n/).slice(-40).map(x=>x.replace(/%/g,'%25'));console.log('::error title=npm ci selhalo::'+l.join('%0A'))"
+            exit 1
+          fi
+          tail -n 5 npm-ci.log
 
       - name: Typecheck
         run: npm run typecheck
@@ -73,7 +81,15 @@ jobs:
           echo "VERSION=$PKG" >> "$GITHUB_ENV"
 
       - name: Závislosti
-        run: npm ci
+        shell: bash
+        run: |
+          # při chybě vypsat konec výstupu jako anotaci (je vidět i bez přihlášení)
+          if ! npm ci > npm-ci.log 2>&1; then
+            cat npm-ci.log
+            node -e "const l=require('fs').readFileSync('npm-ci.log','utf8').split(/\r?\n/).slice(-40).map(x=>x.replace(/%/g,'%25'));console.log('::error title=npm ci selhalo::'+l.join('%0A'))"
+            exit 1
+          fi
+          tail -n 5 npm-ci.log
 
       - name: Sestavení instalátorů (s podpisem, pokud jsou nastavené údaje)
         shell: bash
