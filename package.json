@@ -5,6 +5,7 @@
   "description": "Řídicí stanice pro studentskou ponorku VIRIDIS (V4 / V6)",
   "main": "./out/main/index.js",
   "author": "VIRIDIS",
+  "license": "MIT",
   "private": true,
   "scripts": {
     "dev": "electron-vite dev",

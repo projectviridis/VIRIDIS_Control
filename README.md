@@ -12,7 +12,8 @@
 ![Electron](https://img.shields.io/badge/Electron-38-4e9fd4?style=flat-square&labelColor=04101c&logo=electron&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-4e9fd4?style=flat-square&labelColor=04101c&logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-4e9fd4?style=flat-square&labelColor=04101c&logo=typescript&logoColor=white)
-![tests](https://img.shields.io/badge/tests-268%20✓-4bff9a?style=flat-square&labelColor=04101c)
+![tests](https://img.shields.io/badge/tests-275%20✓-4bff9a?style=flat-square&labelColor=04101c)
+[![license](https://img.shields.io/badge/license-MIT-4e9fd4?style=flat-square&labelColor=04101c)](LICENSE)
 
 **English** · [Čeština](README.cs.md)
 
@@ -227,7 +228,7 @@ npm run dev        # development mode with hot reload
 | `npm run dev` | development mode (electron-vite, hot reload) |
 | `npm run build` | production build into `out/` |
 | `npm start` | runs the built app |
-| `npm test` | 268 tests (vitest): protocol, simulator and physics, scoring, mission recording, review, settings, logs… |
+| `npm test` | 275 tests (vitest): protocol, simulator and physics, scoring, mission recording, review, settings, logs… |
 | `npm run typecheck` | type check of the main process and the UI (TypeScript strict) |
 | `npm run snapshot` | builds the app and saves screenshots of all screens into `snapshots/` (visual check) |
 | `npm run dist` | installer into `dist/`: on Windows a `Setup.exe` and a portable `.exe` |
@@ -313,6 +314,14 @@ npm run dist
 ```
 
 The macOS installer (`.dmg`) is built on a Mac and the Linux packages (`.AppImage`, `.deb`) on Linux, with the same command. `python scripts/make-icon.py` regenerates the icon (requires Pillow).
+
+---
+
+## License
+
+VIRIDIS Control is open source under the [MIT License](LICENSE): you may use, modify and distribute it, including commercially, as long as you keep the copyright and license notice. The software comes without any warranty.
+
+Third-party libraries and fonts (for example IBM Plex, SIL OFL 1.1) keep their own licenses.
 
 ---
 

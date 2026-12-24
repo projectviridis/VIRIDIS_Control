@@ -6,6 +6,7 @@ directories:
 files:
   - out/**/*
   - package.json
+  - LICENSE
 asar: true
 asarUnpack:
   - "**/*.node"

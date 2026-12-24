@@ -12,7 +12,8 @@
 ![Electron](https://img.shields.io/badge/Electron-38-4e9fd4?style=flat-square&labelColor=04101c&logo=electron&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-4e9fd4?style=flat-square&labelColor=04101c&logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-4e9fd4?style=flat-square&labelColor=04101c&logo=typescript&logoColor=white)
-![testy](https://img.shields.io/badge/testy-268%20✓-4bff9a?style=flat-square&labelColor=04101c)
+![testy](https://img.shields.io/badge/testy-275%20✓-4bff9a?style=flat-square&labelColor=04101c)
+[![licence](https://img.shields.io/badge/licence-MIT-4e9fd4?style=flat-square&labelColor=04101c)](LICENSE)
 
 **Čeština** · [English](README.md)
 
@@ -227,7 +228,7 @@ npm run dev        # vývojový režim s hot reloadem
 | `npm run dev` | vývojový režim (electron-vite, hot reload) |
 | `npm run build` | produkční sestavení do `out/` |
 | `npm start` | spustí sestavenou aplikaci |
-| `npm test` | 268 testů (vitest): protokol, simulátor a fyzika, bodování, záznam misí, rozbor, nastavení, logy… |
+| `npm test` | 275 testů (vitest): protokol, simulátor a fyzika, bodování, záznam misí, rozbor, nastavení, logy… |
 | `npm run typecheck` | kontrola typů hlavního procesu i UI (TypeScript strict) |
 | `npm run snapshot` | sestaví aplikaci a uloží snímky všech obrazovek do `snapshots/` (vizuální kontrola) |
 | `npm run dist` | instalátor do `dist/`: na Windows `Setup.exe` a přenosné `.exe` |
@@ -313,6 +314,14 @@ npm run dist
 ```
 
 Instalátor pro macOS (`.dmg`) se sestavuje na Macu a pro Linux (`.AppImage`, `.deb`) na Linuxu, stejným příkazem. Ikonu vygeneruje `python scripts/make-icon.py` (potřebuje Pillow).
+
+---
+
+## Licence
+
+VIRIDIS Control je open source pod [licencí MIT](LICENSE): můžeš ho používat, upravovat a šířit, i komerčně, pokud zachováš copyright a text licence. Software je bez jakékoli záruky.
+
+Knihovny a písma třetích stran (například IBM Plex, SIL OFL 1.1) mají vlastní licence.
 
 ---
 
