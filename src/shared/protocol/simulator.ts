@@ -185,10 +185,21 @@ export class SubmarineSimulator {
     if (this.events.length > 2000) this.events.splice(0, this.events.length - 2000);
   }
 
+  /**
+   * Ponorka zpět na start s výchozím balastem. Firmware se přitom chová jako po zapnutí: odhad vody od nuly
+   * a čistý regulátor – jinak by telemetrie dál hlásila vodu, která už v nádrži není.
+   */
+  private placeAtStart(): void {
+    this.physics.reset();
+    this.estimateMl = 0;
+    this.pump = NO_PUMP;
+    this.ballast.reset();
+  }
+
   /** Postaví ponorku na start a připraví hodnocenou jízdu (hodiny se spustí prvním pohybem). */
   startRun(): void {
     this.applyCourse();
-    this.physics.reset();
+    this.placeAtStart();
     this.push(this.scorer.startRun(this.jitterSeed));
   }
 
@@ -199,7 +210,7 @@ export class SubmarineSimulator {
 
   /** Zpět na start bez hodnocení. */
   reset(): void {
-    this.physics.reset();
+    this.placeAtStart();
     this.push(this.scorer.setFree(this.jitterSeed));
   }
 
@@ -207,7 +218,7 @@ export class SubmarineSimulator {
   setJitter(seed: number | null): void {
     this.jitterSeed = seed;
     this.applyCourse();
-    this.physics.reset();
+    this.placeAtStart();
     this.push(this.scorer.setFree(seed));
   }
 

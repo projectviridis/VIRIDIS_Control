@@ -170,6 +170,36 @@ describe('fyzika: kolize', () => {
     expect(s.pos[1] - P.envelope[1] / 2).toBeGreaterThan(-ROBO2027.pool.depth - 0.02);
   });
 
+  it('objekt spadlý vedle desky se přes její hranu nevrátí nahoru', () => {
+    const pl = ROBO2027.plate;
+    const floor = -ROBO2027.pool.depth;
+    const r = pl.pucks[0].radius;
+    const [cx, , cz] = pl.topCenter;
+    // ze všech čtyř stran: výchozí poloha 5 cm od hrany, rychlost směrem k desce
+    for (const [sx, sz] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+      const s = sim();
+      const p = s.pucks[0];
+      p.pos = [cx + sx * (pl.sizeX / 2 + 0.05), floor, cz + sz * (pl.sizeZ / 2 + 0.05)];
+      p.vel = [-sx * 0.6, 0, -sz * 0.6];
+      run(s, 2);
+      const gap = Math.max(Math.abs(p.pos[0] - cx) - pl.sizeX / 2, Math.abs(p.pos[2] - cz) - pl.sizeZ / 2);
+      expect(p.pos[1]).toBeCloseTo(floor, 4);
+      expect(gap).toBeGreaterThan(r - 0.003);
+      expect(gap).toBeLessThan(0.05);
+    }
+  });
+
+  it('objekt sjede přes hranu desky na dno', () => {
+    const pl = ROBO2027.plate;
+    const s = sim();
+    const p = s.pucks[0];
+    p.pos = [pl.topCenter[0] - pl.sizeX / 2 + 0.02, pl.topCenter[1], pl.topCenter[2]];
+    p.vel = [-0.6, 0, 0];
+    run(s, 3);
+    expect(p.pos[0]).toBeLessThan(pl.topCenter[0] - pl.sizeX / 2);
+    expect(p.pos[1]).toBeCloseTo(-ROBO2027.pool.depth, 4);
+  });
+
   it('objekt jde trupem odtlačit po desce', () => {
     const pk = ROBO2027.plate.pucks[2].base;
     const s = sim({}, [pk[0] - 0.25, pk[1] + P.envelope[1] / 2 + 0.005, pk[2]], 90);

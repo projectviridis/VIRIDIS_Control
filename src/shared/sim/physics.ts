@@ -389,6 +389,24 @@ export class RovPhysics {
     return inside ? pl.topCenter[1] : -this.course.pool.depth;
   }
 
+  /**
+   * Objekt, který spadl vedle desky: její hrana je pro něj stěna. Bez toho by ho `supportHeight` při
+   * přitlačení k desce „vyzvedla“ zpátky nahoru. Ruší se jen pohyb směrem do desky.
+   */
+  private blockByPlateEdge(pk: PuckBody, radius: number): void {
+    const pl = this.course.plate;
+    if (pk.pos[1] >= pl.topCenter[1] - 1e-3) return;
+    const dx = pk.pos[0] - pl.topCenter[0];
+    const dz = pk.pos[2] - pl.topCenter[2];
+    // vzdálenost středu objektu od hrany desky v každé ose (záporná = uvnitř půdorysu)
+    const gx = Math.abs(dx) - pl.sizeX / 2;
+    const gz = Math.abs(dz) - pl.sizeZ / 2;
+    if (gx >= radius || gz >= radius) return;
+    if (gx > gz) {
+      if (pk.vel[0] * dx < 0) pk.vel[0] = 0;
+    } else if (pk.vel[2] * dz < 0) pk.vel[2] = 0;
+  }
+
   private stepPucks(dt: number): void {
     const specs = this.course.plate.pucks;
     // puk–puk: vodorovné kruhy
@@ -455,6 +473,7 @@ export class RovPhysics {
           pk.vel[2] = nv[2];
         }
       }
+      this.blockByPlateEdge(pk, spec.radius);
       pk.pos[0] += pk.vel[0] * dt;
       pk.pos[2] += pk.vel[2] * dt;
       // stěny bazénu

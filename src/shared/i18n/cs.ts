@@ -443,6 +443,7 @@ export const cs = {
   'phys.saving': 'Odesílám…',
   'phys.saved': 'Použito v simulaci',
   'phys.error': 'Simulace změnu nepřijala',
+  'phys.rejected': 'Některá hodnota je mimo povolený rozsah – simulace dál počítá s předchozí',
   'phys.loading': 'Načítám parametry…',
   'phys.unavailable': 'Parametry simulace nejsou k dispozici (simulátor neodpovídá).',
   'phys.group.mass': 'Hmota a vztlak',

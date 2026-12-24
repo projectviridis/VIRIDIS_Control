@@ -441,6 +441,7 @@ export const en: Record<keyof typeof cs, string> = {
   'phys.saving': 'Applying…',
   'phys.saved': 'Applied to the simulation',
   'phys.error': 'The simulation did not accept the change',
+  'phys.rejected': 'A value is out of range – the simulation keeps using the previous one',
   'phys.loading': 'Loading parameters…',
   'phys.unavailable': 'Simulation parameters are not available (the simulator is not responding).',
   'phys.group.mass': 'Mass and buoyancy',

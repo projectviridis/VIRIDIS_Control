@@ -41,25 +41,33 @@ export function lastIndexAtOrBefore(items: readonly { t: number }[], tMs: number
   return ans;
 }
 
-/** Postup jízdy z událostí do času `tMs` (čtení záznamu nemá po ruce stav hlavního procesu). */
+const emptyProgress = (objectCount: number): RunProgress => ({
+  startGate: false,
+  slalom: { entry: false, polesDone: 0, polesTotal: 3, exit: false, done: false },
+  tunnel: false,
+  objectsInTarget: Array.from({ length: objectCount }, () => false),
+  dockHoldS: 0,
+  dock: false,
+});
+
+/**
+ * Postup jízdy z událostí do času `tMs` (čtení záznamu nemá po ruce stav hlavního procesu).
+ * Jedna mise může mít víc jízd: nový start nebo návrat na start postup vynuluje.
+ */
 export function progressFromEvents(evts: readonly SimEvtEvent[], tMs: number, objectCount = 3): RunProgress {
-  const p: RunProgress = {
-    startGate: false,
-    slalom: { entry: false, polesDone: 0, polesTotal: 3, exit: false, done: false },
-    tunnel: false,
-    objectsInTarget: Array.from({ length: objectCount }, () => false),
-    dockHoldS: 0,
-    dock: false,
-  };
+  let p = emptyProgress(objectCount);
   for (const { t, ev } of evts) {
     if (t > tMs) break;
+    if (ev.type === 'run' && (ev.phase === 'ready' || ev.phase === 'free')) p = emptyProgress(objectCount);
     if (ev.type !== 'progress') continue;
     switch (ev.item) {
       case 'startGate':
         p.startGate = true;
         break;
       case 'slalomEntry':
+        // nový vjezd = slalom od začátku (předchozí pokus se počítá znovu)
         p.slalom.entry = true;
+        p.slalom.polesDone = 0;
         break;
       case 'slalomPole':
         p.slalom.polesDone = Math.min(p.slalom.polesTotal, p.slalom.polesDone + 1);

@@ -436,7 +436,8 @@ function TopMarker() {
         <meshBasicMaterial color="#4bff9a" depthTest={false} transparent fog={false} />
       </mesh>
       <mesh position={[0, 0, -0.32]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={20}>
-        <circleGeometry args={[0.1, 3]} />
+        {/* první vrchol trojúhelníku musí mířit k přídi (−Z), výchozí je +X */}
+        <circleGeometry args={[0.1, 3, Math.PI / 2]} />
         <meshBasicMaterial color="#4bff9a" depthTest={false} transparent fog={false} />
       </mesh>
     </group>

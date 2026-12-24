@@ -298,6 +298,22 @@ describe('simulátor: řízení hodnocené jízdy a parametrů', () => {
     expect(sim.lastFinishedRun?.endReason).toBe('stopped');
   });
 
+  it('návrat na start vyprázdní balast i odhad vody v telemetrii', () => {
+    const { sim, hold } = make('V4', {}, true);
+    const back: [string, () => void][] = [
+      ['startRun', () => sim.startRun()],
+      ['reset', () => sim.reset()],
+      ['setJitter', () => sim.setJitter(3)],
+    ];
+    for (const [name, toStart] of back) {
+      hold(['k'], 3000, 254);
+      expect(sim.state.waterEstimateMl, name).toBeGreaterThan(1);
+      toStart();
+      expect(sim.state.ballastMl, name).toBe(0);
+      expect(sim.state.waterEstimateMl, name).toBe(0);
+    }
+  });
+
   it('setJitter posune trať a vrátí ponorku na start; null vrátí výkresovou trať', () => {
     const { sim } = make('V4');
     sim.setJitter(7);

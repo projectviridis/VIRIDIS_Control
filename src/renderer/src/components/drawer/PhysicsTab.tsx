@@ -3,6 +3,7 @@ import type { MsgKey } from '@shared/i18n';
 import type { MotorId } from '@shared/protocol';
 import type { Vec3 } from '@shared/sim/course';
 import { DEFAULT_SIM_PARAMS, type SimParams, type ThrusterSpec } from '@shared/sim/params';
+import { sanitizeSimParams } from '@shared/sim/paramsMerge';
 import { localizeDecimal } from '../../lib/format';
 import { useProfile } from '../../lib/hooks';
 import { useT } from '../../lib/i18n';
@@ -122,6 +123,21 @@ const normalize = (d: Vec3): Vec3 => {
   return l > 1e-6 ? [d[0] / l, d[1] / l, d[2] / l] : d;
 };
 
+/** Některou hodnotu by simulace zahodila (mimo rozsah, nulový směr trysky) a dál počítala s předchozí. */
+export function hasRejectedParams(p: SimParams): boolean {
+  const clean = sanitizeSimParams(p);
+  return (
+    (Object.keys(p) as (keyof SimParams)[]).some((k) => clean[k] === undefined) ||
+    Object.keys(clean.ballast ?? {}).length < Object.keys(p.ballast).length
+  );
+}
+
+/** Přiřadí trysce motor; pokud ho už má jiná tryska, vymění si je (dvě trysky na jednom motoru simulace odmítne). */
+export function assignThrusterMotor(thrusters: readonly ThrusterSpec[], index: number, motor: MotorId): ThrusterSpec[] {
+  const previous = thrusters[index].motor;
+  return thrusters.map((th, k) => (k === index ? { ...th, motor } : th.motor === motor ? { ...th, motor: previous } : th));
+}
+
 /** E-07 FYZIKA (jen simulátor): parametry fyziky ponorky; změna se po 300 ms pošle do simulace. */
 export function PhysicsTab() {
   const t = useT();
@@ -146,7 +162,6 @@ export function PhysicsTab() {
       .catch(() => alive && setState('unavailable'));
     return () => {
       alive = false;
-      if (timer.current) clearTimeout(timer.current);
     };
   }, []);
 
@@ -161,6 +176,16 @@ export function PhysicsTab() {
       .then(() => setStatus('saved'))
       .catch(() => setStatus('error'));
   }, []);
+
+  // zavření panelu do 300 ms od poslední změny: změnu ještě odeslat, ne zahodit
+  useEffect(
+    () => () => {
+      if (!timer.current) return;
+      clearTimeout(timer.current);
+      flush();
+    },
+    [flush],
+  );
 
   const edit = useCallback(
     (patch: Partial<SimParams>) => {
@@ -188,13 +213,18 @@ export function PhysicsTab() {
     }
   };
 
-  const editThruster = (i: number, patch: Partial<ThrusterSpec>) => {
+  const editThruster = (i: number, patch: Partial<Omit<ThrusterSpec, 'motor'>>) => {
     if (!params) return;
-    const thrusters = params.thrusters.map((th, k) => (k === i ? { ...th, ...patch } : th));
+    editThrusters(params.thrusters.map((th, k) => (k === i ? { ...th, ...patch } : th)));
+  };
+
+  const editThrusters = (thrusters: ThrusterSpec[]) => {
     // směr síly se do simulace posílá jednotkový; zobrazená hodnota zůstává tak, jak ji uživatel napsal
     edit({ thrusters: thrusters.map((th) => ({ ...th, dir: normalize(th.dir) })) });
     setParams((p) => (p ? { ...p, thrusters } : p));
   };
+
+  const rejected = params !== null && hasRejectedParams(params);
 
   const how: { measure: MsgKey; how: MsgKey; param: string }[] = [
     { measure: 'phys.how.mass', how: 'phys.how.mass.how', param: 'dryMass' },
@@ -229,10 +259,11 @@ export function PhysicsTab() {
           <button className="btn btn--ghost" onClick={() => void restore()} disabled={state !== 'ready'}>
             {t('phys.restore')}
           </button>
-          <span className={`hint phys__status${status === 'error' ? ' is-err' : ''}`}>
-            {status === 'saving' && t('phys.saving')}
-            {status === 'saved' && t('phys.saved')}
-            {status === 'error' && t('phys.error')}
+          <span className={`hint phys__status${status === 'error' || rejected ? ' is-err' : ''}`}>
+            {rejected && t('phys.rejected')}
+            {!rejected && status === 'saving' && t('phys.saving')}
+            {!rejected && status === 'saved' && t('phys.saved')}
+            {!rejected && status === 'error' && t('phys.error')}
           </span>
         </div>
       </section>
@@ -280,7 +311,7 @@ export function PhysicsTab() {
                   <div className="phys__thruster" key={i}>
                     <div className="phys__line">
                       <span className="phys__name">{t('phys.thruster.motor')}</span>
-                      <select className="input" value={th.motor} aria-label={t('phys.thruster.motor')} onChange={(e) => editThruster(i, { motor: Number(e.target.value) as MotorId })}>
+                      <select className="input" value={th.motor} aria-label={t('phys.thruster.motor')} onChange={(e) => editThrusters(assignThrusterMotor(params.thrusters, i, Number(e.target.value) as MotorId))}>
                         {([1, 2, 3, 4, 5, 6] as MotorId[]).map((m) => (
                           <option key={m} value={m}>
                             M{m} · {t(`motorRole.${m}`)}

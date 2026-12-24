@@ -40,4 +40,30 @@ describe('rozbor simulátoru', () => {
     expect(p.objectsInTarget).toEqual([false, false, false]);
     expect(progressFromEvents(evts, 9000).objectsInTarget).toEqual([false, true, false]);
   });
+
+  it('nová jízda ve stejné misi začíná s prázdným postupem', () => {
+    const evts = [
+      evt(1000, { t: 1, type: 'progress', item: 'startGate' }),
+      evt(2000, { t: 2, type: 'progress', item: 'tunnel' }),
+      evt(3000, { t: 3, type: 'run', phase: 'finished', reason: 'stopped' }),
+      evt(4000, { t: 4, type: 'run', phase: 'ready' }),
+      evt(5000, { t: 5, type: 'run', phase: 'running' }),
+      evt(6000, { t: 6, type: 'progress', item: 'startGate' }),
+    ];
+    expect(progressFromEvents(evts, 3500)).toMatchObject({ startGate: true, tunnel: true });
+    expect(progressFromEvents(evts, 5500)).toMatchObject({ startGate: false, tunnel: false });
+    expect(progressFromEvents(evts, 9000)).toMatchObject({ startGate: true, tunnel: false });
+  });
+
+  it('opakovaný vjezd do slalomu počítá sloupky znovu od nuly', () => {
+    const evts = [
+      evt(1000, { t: 1, type: 'progress', item: 'slalomEntry' }),
+      evt(2000, { t: 2, type: 'progress', item: 'slalomPole', index: 0 }),
+      evt(3000, { t: 3, type: 'progress', item: 'slalomPole', index: 1 }),
+      evt(4000, { t: 4, type: 'progress', item: 'slalomEntry' }),
+      evt(5000, { t: 5, type: 'progress', item: 'slalomPole', index: 0 }),
+    ];
+    expect(progressFromEvents(evts, 3500).slalom.polesDone).toBe(2);
+    expect(progressFromEvents(evts, 9000).slalom.polesDone).toBe(1);
+  });
 });
